@@ -4,24 +4,7 @@ import { ArrowRight, Zap, Users, Calendar, Trophy, BookOpen, Code2, ExternalLink
 import Particles from '../components/Particles'
 import ScrollReveal from '../components/ScrollReveal'
 import ScrollBlur from '../components/ScrollBlur'
-
-type EventStatus = 'upcoming' | 'ongoing' | 'past'
-
-type EventRecord = {
-  slug: string
-  title: string
-  date: string
-  startDate: string
-  endDate: string
-  time: string
-  venue: string
-  tag: string
-  description: string
-  collaboration?: string
-  registerLink?: string
-  whatsappLink?: string
-  status: EventStatus
-}
+import { getEvents, type EventRecord } from '../data/events'
 
 const stats = [
   { label: 'Events Hosted', value: '12+', icon: Calendar },
@@ -49,16 +32,16 @@ const tagColors: Record<string, string> = {
 }
 
 export default function Home() {
-  const [events, setEvents] = useState<EventRecord[]>([])
+  const [events, setEvents] = useState<EventRecord[]>(() => getEvents())
 
   useEffect(() => {
     let alive = true
 
     async function loadEvents() {
       try {
-        const response = await fetch('http://127.0.0.1:8787/api/events')
+        const response = await fetch('/api/events')
         if (!response.ok) {
-          return
+          throw new Error(`Failed to load events (${response.status})`)
         }
 
         const payload: { events: EventRecord[] } = await response.json()
@@ -66,9 +49,7 @@ export default function Home() {
           setEvents(payload.events)
         }
       } catch {
-        if (alive) {
-          setEvents([])
-        }
+        // Keep the local fallback data when the API is unavailable.
       }
     }
 

@@ -1,31 +1,80 @@
+import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import ScrollReveal from '../components/ScrollReveal'
 import { Calendar, MapPin, ArrowLeft, Clock, Trophy, Users, FileText } from 'lucide-react'
+import { getEventBySlug, type EventRecord } from '../data/events'
 
-const eventsData: Record<string, {
-  title: string; date: string; venue: string; tag: string;
-  description: string; agenda: string[]; prizes: string[];
-  rules: string[]; faq: { q: string; a: string }[];
-}> = {
-  'national-hackathon-2026': {
-    title: 'National Hackathon 2026', date: 'Sep 15-17, 2026', venue: 'Online + Bangalore Hub', tag: 'Hackathon',
-    description: 'India\'s premier student hackathon. 48 hours of building, learning, and competing with the brightest minds across the country. Form teams, pick a track, and build something amazing.',
-    agenda: ['Sep 15, 10AM — Opening Ceremony & Track Reveal', 'Sep 15, 12PM — Hacking Begins', 'Sep 16, 6PM — Mid-point Check-in', 'Sep 17, 12PM — Hacking Ends', 'Sep 17, 2PM — Demos & Judging', 'Sep 17, 5PM — Awards Ceremony'],
-    prizes: ['🏆 1st Place: ₹1,00,000 + Internship Opportunities', '🥈 2nd Place: ₹50,000 + Tech Goodies', '🥉 3rd Place: ₹25,000 + Swag Packs', '🎯 Track Prizes: Best AI, Best Web3, Best Hardware'],
-    rules: ['Teams of 2-4 members', 'All code must be written during the event', 'Open source libraries and APIs are allowed', 'Projects must be submitted before the deadline'],
-    faq: [{ q: 'Is it free?', a: 'Yes, participation is completely free.' }, { q: 'Can I participate online?', a: 'Yes, online participation is fully supported.' }],
-  },
+type DetailedEvent = EventRecord & {
+  agenda: string[]
+  prizes: string[]
+  rules: string[]
+  faq: { q: string; a: string }[]
 }
 
-const fallback = {
-  title: 'Event Details', date: 'TBA', venue: 'TBA', tag: 'Event',
+const fallback: DetailedEvent = {
+  slug: 'unknown',
+  title: 'Event Details',
+  date: 'TBA',
+  startDate: '1970-01-01',
+  endDate: '1970-01-01',
+  time: '',
+  venue: 'TBA',
+  tag: 'Event',
   description: 'Event details coming soon. Stay tuned for updates.',
-  agenda: [], prizes: [], rules: [], faq: [],
+  status: 'past',
+  agenda: [],
+  prizes: [],
+  rules: [],
+  faq: [],
 }
 
 export default function EventDetail() {
   const { slug } = useParams()
-  const event = eventsData[slug || ''] || { ...fallback, title: slug?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Event' }
+  const [event, setEvent] = useState<DetailedEvent>({
+    ...(getEventBySlug(slug || '') || fallback),
+    title: getEventBySlug(slug || '')?.title || slug?.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()) || 'Event',
+    agenda: [],
+    prizes: [],
+    rules: [],
+    faq: [],
+  })
+
+  useEffect(() => {
+    let alive = true
+
+    async function loadEvent() {
+      if (!slug) {
+        return
+      }
+
+      try {
+        const response = await fetch(`/api/events/${slug}`)
+        if (!response.ok) {
+          return
+        }
+
+        const payload: { event: DetailedEvent } = await response.json()
+        if (alive) {
+          setEvent({
+            ...fallback,
+            ...payload.event,
+            agenda: payload.event.agenda ?? [],
+            prizes: payload.event.prizes ?? [],
+            rules: payload.event.rules ?? [],
+            faq: payload.event.faq ?? [],
+          })
+        }
+      } catch {
+        // Keep fallback content when the API is unavailable.
+      }
+    }
+
+    loadEvent()
+
+    return () => {
+      alive = false
+    }
+  }, [slug])
 
   return (
     <div className="pt-24 pb-20">

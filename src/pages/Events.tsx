@@ -1,24 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import ScrollReveal from '../components/ScrollReveal'
 import { Calendar, MapPin, ExternalLink } from 'lucide-react'
-
-type EventStatus = 'upcoming' | 'ongoing' | 'past'
-
-type EventRecord = {
-  slug: string
-  title: string
-  date: string
-  startDate: string
-  endDate: string
-  time: string
-  venue: string
-  tag: string
-  description: string
-  collaboration?: string
-  registerLink?: string
-  whatsappLink?: string
-  status: EventStatus
-}
+import { getEvents, type EventRecord, type EventStatus } from '../data/events'
 
 const tabs: { label: string; value: EventStatus | 'all' }[] = [
   { label: 'All', value: 'all' },
@@ -45,10 +28,8 @@ const tagColors: Record<string, string> = {
 
 export default function Events() {
   const [activeTab, setActiveTab] = useState<EventStatus | 'all'>('all')
-  const [events, setEvents] = useState<EventRecord[]>([])
+  const [events, setEvents] = useState<EventRecord[]>(() => getEvents())
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const apiBaseUrl = 'http://127.0.0.1:8787'
 
   useEffect(() => {
     let alive = true
@@ -56,9 +37,8 @@ export default function Events() {
     async function loadEvents() {
       try {
         setLoading(true)
-        setError(null)
 
-        const response = await fetch(`${apiBaseUrl}/api/events`)
+        const response = await fetch('/api/events')
         if (!response.ok) {
           throw new Error(`Failed to load events (${response.status})`)
         }
@@ -68,10 +48,7 @@ export default function Events() {
           setEvents(payload.events)
         }
       } catch (err) {
-        if (alive) {
-          setError(err instanceof Error ? err.message : 'Failed to load events')
-          setEvents([])
-        }
+        console.warn(err)
       } finally {
         if (alive) {
           setLoading(false)
@@ -135,15 +112,9 @@ export default function Events() {
         </ScrollReveal>
 
         {/* Event Grid */}
-        {loading && (
+        {loading && events.length === 0 && (
           <div className="mt-16 text-center text-forge-muted">
             Loading events from the backend...
-          </div>
-        )}
-
-        {error && (
-          <div className="mt-16 text-center text-forge-muted">
-            {error}
           </div>
         )}
 
