@@ -7,9 +7,11 @@ export type EventRecord = {
   startDate: string
   endDate: string
   time: string
+  endTime?: string
   venue: string
   tag: string
   description: string
+  isPartnered?: boolean
   collaboration?: string
   registerLink?: string
   whatsappLink?: string
@@ -159,7 +161,84 @@ const events: EventSeed[] = [
     tag: 'Tech Sessions',
     description: 'Where it all began — our first introductory session and community kickoff.',
   },
+  {
+    slug: 'brainoff-2026',
+    title: 'BrainOff 2026',
+    date: 'Aug 30, 2026',
+    startDate: '2026-08-30',
+    endDate: '2026-08-30',
+    time: '7:00 PM',
+    venue: 'Online',
+    tag: 'AI',
+    isPartnered: true,
+    collaboration: 'Campus Unite',
+    description: "India's biggest AI quiz. Top 50 participants get ₹7,500+ AI courses.",
+    registerLink: 'https://tinyurl.com/Brainoff26',
+    whatsappLink: 'https://chat.whatsapp.com/KR2DoQLk8d6A7agskS8oP4',
+  },
+  {
+    slug: 'code-build-1',
+    title: 'CODE BUILD 1.0',
+    date: 'Sep 12, 2026',
+    startDate: '2026-09-12',
+    endDate: '2026-09-12',
+    time: '',
+    venue: 'IGDTUW, New Delhi',
+    tag: 'Collaboration',
+    isPartnered: true,
+    collaboration: 'CoBuild',
+    description: 'Where ideas find builders. Team size 2-4 with top 3 internship opportunities at Red Hawk.',
+    registerLink: 'https://unstop.com/o/TzeikHK?1b=use3ljG8',
+    whatsappLink: 'https://chat.whatsapp.com/EelRt8CGKeU09pl7OBNC9F',
+  },
+  {
+    slug: 'grand-hack-ipec-2026',
+    title: 'Grand Hack IPEC 2026',
+    date: 'Sep 26-27, 2026',
+    startDate: '2026-09-26',
+    endDate: '2026-09-27',
+    time: '',
+    venue: 'IPEC, Ghaziabad',
+    tag: 'Hackathon',
+    isPartnered: true,
+    collaboration: 'IPEC Ghaziabad',
+    description: '24-hour offline hackathon open to UG and PG students. Ideas close on Sep 15.',
+    registerLink: 'https://unstop.com/competitions/1704703/register?ref=cp9ZKo31',
+    whatsappLink: 'https://chat.whatsapp.com/KYayQzqqp3HJ5XGkDleJuH',
+  },
+  {
+    slug: 'orvix-hackathon-2026',
+    title: 'ORVIX HACKATHON 2026',
+    date: 'Oct 2026',
+    startDate: '2026-10-01',
+    endDate: '2026-10-20',
+    time: '',
+    venue: 'Online',
+    tag: 'Hackathon',
+    isPartnered: true,
+    collaboration: 'NIMBLUX',
+    description: 'Build. Innovate. Impact. Nationwide online hackathon for students to solve real-world problems.',
+    registerLink: 'https://unstop.com/o/ZtxBdu7',
+    whatsappLink: 'https://chat.whatsapp.com/JRZ1FLhxZ1I6ACicIx06Jr',
+  },
 ]
+
+function parseTime(input: string): { hours: number; minutes: number } | null {
+  const match = input.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i)
+  if (!match) return null
+
+  let hours = Number(match[1])
+  const minutes = Number(match[2])
+  const ampm = match[3].toUpperCase()
+
+  if (hours === 12) {
+    hours = ampm === 'AM' ? 0 : 12
+  } else if (ampm === 'PM') {
+    hours += 12
+  }
+
+  return { hours, minutes }
+}
 
 function parseDate(input: string) {
   if (/^\d{4}-\d{2}/.test(input)) {
@@ -182,24 +261,36 @@ function parseDate(input: string) {
   return new Date(input)
 }
 
-export function computeStatus(startDate: string, endDate: string): EventStatus {
+export function computeStatus(startDate: string, endDate: string, startTime = '', endTime = ''): EventStatus {
   const now = new Date()
   const start = parseDate(startDate)
   const end = parseDate(endDate)
-  const startOfDay = new Date(start)
-  startOfDay.setHours(0, 0, 0, 0)
-  const endOfDay = new Date(end)
-  endOfDay.setHours(23, 59, 59, 999)
+  const startMoment = new Date(start)
+  const endMoment = new Date(end)
+  const parsedStartTime = parseTime(startTime)
+  const parsedEndTime = parseTime(endTime)
 
-  if (now < startOfDay) return 'upcoming'
-  if (now > endOfDay) return 'past'
+  if (parsedStartTime) {
+    startMoment.setHours(parsedStartTime.hours, parsedStartTime.minutes, 0, 0)
+  } else {
+    startMoment.setHours(0, 0, 0, 0)
+  }
+
+  if (parsedEndTime) {
+    endMoment.setHours(parsedEndTime.hours, parsedEndTime.minutes, 59, 999)
+  } else {
+    endMoment.setHours(23, 59, 59, 999)
+  }
+
+  if (now < startMoment) return 'upcoming'
+  if (now > endMoment) return 'past'
   return 'ongoing'
 }
 
 export function getEvents(): EventRecord[] {
   return events.map((event) => ({
     ...event,
-    status: computeStatus(event.startDate, event.endDate),
+    status: computeStatus(event.startDate, event.endDate, event.time, event.endTime),
   }))
 }
 
@@ -208,7 +299,7 @@ export function getEventBySlug(slug: string): EventRecord | null {
   return event
     ? {
         ...event,
-        status: computeStatus(event.startDate, event.endDate),
+        status: computeStatus(event.startDate, event.endDate, event.time, event.endTime),
       }
     : null
 }

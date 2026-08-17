@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Zap, Users, Calendar, Trophy, BookOpen, Code2, ExternalLink, Bot, Cpu } from 'lucide-react'
+import { ArrowRight, Zap, Users, Calendar, Trophy, BookOpen, Code2, ExternalLink, Bot, Cpu, ChevronDown } from 'lucide-react'
 import Particles from '../components/Particles'
 import ScrollReveal from '../components/ScrollReveal'
 import ScrollBlur from '../components/ScrollBlur'
@@ -73,7 +73,7 @@ export default function Home() {
       <div className="grain" />
 
       {/* Hero */}
-      <section className="relative min-h-[85vh] sm:min-h-screen flex items-center justify-center overflow-hidden pt-16">
+      <section className="relative min-h-[85vh] sm:min-h-screen flex flex-col items-center justify-center overflow-hidden pt-20 pb-28 sm:pb-20">
         <Particles count={40} />
         <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 text-center">
           <ScrollReveal variant="scale">
@@ -107,7 +107,29 @@ export default function Home() {
             </div>
           </ScrollReveal>
         </div>
+
+        {/* Scroll indicator */}
+        <button
+          onClick={() => {
+            const nextSection = document.getElementById('explore')
+            if (nextSection) {
+              nextSection.scrollIntoView({ behavior: 'smooth' })
+            }
+          }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 cursor-pointer opacity-75 hover:opacity-100 transition-opacity select-none group border-0 bg-transparent focus:outline-none"
+          aria-label="Scroll down to content"
+        >
+          <span className="text-[10px] sm:text-xs font-mono font-bold tracking-[0.25em] text-forge-accent uppercase transition-all duration-300 group-hover:text-forge-accent-hover">
+            Start Exploring
+          </span>
+          <ChevronDown
+            className="w-5 h-5 text-forge-accent animate-bounce transition-all duration-300 group-hover:text-forge-accent-hover"
+          />
+        </button>
       </section>
+
+      {/* Scroll Target */}
+      <div id="explore" />
 
       {/* 🔥 Featured Events — auto-status from shared data */}
       {aethosEvent && aethosEvent.status !== 'past' && (
@@ -122,14 +144,14 @@ export default function Home() {
                 </div>
 
                 <div className="relative z-10">
-                  <div className="flex items-center gap-3 mb-4">
-                    <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-forge-flame/20 text-forge-flame">
+                  <div className="flex flex-wrap items-center gap-3 mb-4">
+                    <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-forge-flame/20 text-forge-flame whitespace-nowrap">
                       🚀 Our First Hackathon
                     </span>
-                    <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-yellow-500/10 text-yellow-400">
+                    <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-yellow-500/10 text-yellow-400 whitespace-nowrap">
                       × TWS
                     </span>
-                    <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-forge-accent/10 text-forge-accent">
+                    <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-forge-accent/10 text-forge-accent whitespace-nowrap">
                       September 2026
                     </span>
                   </div>
@@ -188,17 +210,17 @@ export default function Home() {
           <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
             <ScrollReveal variant="left">
               <div className="rounded-3xl overflow-hidden border border-forge-border bg-forge-surface p-6 sm:p-8 md:p-10 card-shine">
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-medium rounded-full bg-blue-500/10 text-blue-400">
+                <div className="flex flex-wrap items-center gap-3 mb-4">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-medium rounded-full bg-blue-500/10 text-blue-400 whitespace-nowrap">
                     <Bot size={14} /> Workshop
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-medium rounded-full bg-green-500/10 text-green-400">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-medium rounded-full bg-green-500/10 text-green-400 whitespace-nowrap">
                     <Cpu size={14} /> Arduino
                   </span>
-                  <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-yellow-500/10 text-yellow-400">
+                  <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-yellow-500/10 text-yellow-400 whitespace-nowrap">
                     × TriCode × TWS
                   </span>
-                  <span className="text-xs text-forge-muted font-mono">Aug 7–19</span>
+                  <span className="text-xs text-forge-muted font-mono whitespace-nowrap">Aug 7–19</span>
                 </div>
 
                 <h2 className="font-display font-bold text-3xl sm:text-4xl text-forge-text">
@@ -372,6 +394,17 @@ export default function Home() {
                 whatsapp: 'https://chat.whatsapp.com/KYayQzqqp3HJ5XGkDleJuH',
                 accent: 'green',
               },
+              {
+                title: 'ORVIX HACKATHON 2026',
+                subtitle: 'Build. Innovate. Impact.',
+                partner: 'NIMBLUX',
+                date: '2026 • Limited-time registrations',
+                format: 'Online | Open to all students',
+                prize: 'Team Size 1-4 • Winner, Runner-up, 3rd Place • Unstop goodies • MeDo AI credits • InterviewBuddy premium credits • Free .xyz domain for top 20 • Certificates and sponsor rewards',
+                register: 'https://unstop.com/o/ZtxBdu7',
+                whatsapp: 'https://chat.whatsapp.com/JRZ1FLhxZ1I6ACicIx06Jr',
+                accent: 'blue',
+              },
             ].map((event) => (
               <ScrollReveal key={event.title}>
                 <div className={`rounded-2xl border bg-forge-surface p-6 hover:-translate-y-1 transition-all duration-300 h-full flex flex-col ${
@@ -381,8 +414,8 @@ export default function Home() {
                     ? 'border-green-500/20 hover:border-green-500/50'
                     : 'border-blue-500/20 hover:border-blue-500/50'
                 }`}>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className={`inline-block px-3 py-1 text-xs font-mono font-medium rounded-full ${
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className={`inline-block px-3 py-1 text-xs font-mono font-medium rounded-full whitespace-nowrap ${
                       event.accent === 'flame'
                         ? 'bg-forge-flame/10 text-forge-flame'
                         : event.accent === 'green'
@@ -391,7 +424,7 @@ export default function Home() {
                     }`}>
                       × {event.partner}
                     </span>
-                    <span className="text-xs text-forge-muted font-mono">Community Partner</span>
+                    <span className="text-xs text-forge-muted font-mono whitespace-nowrap">Community Partner</span>
                   </div>
                   <h3 className="font-display font-semibold text-lg text-forge-text">{event.title}</h3>
                   <p className="text-sm text-forge-accent font-display mt-0.5">{event.subtitle}</p>

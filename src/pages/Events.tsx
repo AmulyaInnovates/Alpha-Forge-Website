@@ -3,11 +3,14 @@ import ScrollReveal from '../components/ScrollReveal'
 import { Calendar, MapPin, ExternalLink } from 'lucide-react'
 import { getEvents, type EventRecord, type EventStatus } from '../data/events'
 
-const tabs: { label: string; value: EventStatus | 'all' }[] = [
+type EventsTab = EventStatus | 'all' | 'partnered'
+
+const tabs: { label: string; value: EventsTab }[] = [
   { label: 'All', value: 'all' },
   { label: 'Upcoming', value: 'upcoming' },
   { label: 'Ongoing', value: 'ongoing' },
   { label: 'Past', value: 'past' },
+  { label: 'Partnered Events', value: 'partnered' },
 ]
 
 const statusStyles: Record<EventStatus, { dot: string; badge: string }> = {
@@ -27,7 +30,7 @@ const tagColors: Record<string, string> = {
 }
 
 export default function Events() {
-  const [activeTab, setActiveTab] = useState<EventStatus | 'all'>('all')
+  const [activeTab, setActiveTab] = useState<EventsTab>('all')
   const [events, setEvents] = useState<EventRecord[]>(() => getEvents())
   const [loading, setLoading] = useState(true)
 
@@ -64,15 +67,23 @@ export default function Events() {
   }, [])
 
   const filtered = useMemo(() => {
-    return activeTab === 'all'
-      ? events
-      : events.filter((e) => e.status === activeTab)
+    if (activeTab === 'all') {
+      return events.filter((e) => !e.isPartnered)
+    }
+
+    if (activeTab === 'partnered') {
+      return events.filter((e) => e.isPartnered)
+    }
+
+    return events.filter((e) => e.status === activeTab && !e.isPartnered)
   }, [activeTab, events])
 
   const counts = useMemo(() => ({
-    upcoming: events.filter((e) => e.status === 'upcoming').length,
-    ongoing: events.filter((e) => e.status === 'ongoing').length,
-    past: events.filter((e) => e.status === 'past').length,
+    all: events.filter((e) => !e.isPartnered).length,
+    upcoming: events.filter((e) => e.status === 'upcoming' && !e.isPartnered).length,
+    ongoing: events.filter((e) => e.status === 'ongoing' && !e.isPartnered).length,
+    past: events.filter((e) => e.status === 'past' && !e.isPartnered).length,
+    partnered: events.filter((e) => e.isPartnered).length,
   }), [events])
 
   return (
@@ -101,7 +112,7 @@ export default function Events() {
                 }`}
               >
                 {tab.label}
-                {tab.value !== 'all' && counts[tab.value] > 0 && (
+                {counts[tab.value] > 0 && (
                   <span className="ml-1.5 text-xs opacity-60">
                     ({counts[tab.value]})
                   </span>
@@ -126,17 +137,22 @@ export default function Events() {
                   ? 'border-forge-accent/30 ring-1 ring-forge-accent/10'
                   : 'border-forge-border'
               }`}>
-                <div className="flex items-center gap-2 mb-4">
-                  <span className={`inline-block px-3 py-1 text-xs font-mono font-medium rounded-full ${tagColors[event.tag] || 'bg-forge-surface text-forge-muted'}`}>
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  <span className={`inline-block px-3 py-1 text-xs font-mono font-medium rounded-full whitespace-nowrap ${tagColors[event.tag] || 'bg-forge-surface text-forge-muted'}`}>
                     {event.tag}
                   </span>
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-mono rounded-full ${statusStyles[event.status].badge}`}>
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-mono rounded-full whitespace-nowrap ${statusStyles[event.status].badge}`}>
                     <span className={`w-1.5 h-1.5 rounded-full ${statusStyles[event.status].dot}`} />
                     {event.status}
                   </span>
                   {event.collaboration && (
-                    <span className="inline-block px-2 py-0.5 text-xs font-mono rounded-full bg-yellow-500/10 text-yellow-400">
+                    <span className="inline-block px-2 py-0.5 text-xs font-mono rounded-full bg-yellow-500/10 text-yellow-400 whitespace-nowrap">
                       × {event.collaboration}
+                    </span>
+                  )}
+                  {event.isPartnered && (
+                    <span className="inline-block px-2 py-0.5 text-xs font-mono rounded-full bg-blue-500/10 text-blue-300 whitespace-nowrap">
+                      partnered
                     </span>
                   )}
                 </div>
@@ -184,7 +200,7 @@ export default function Events() {
 
         {filtered.length === 0 && (
           <div className="mt-16 text-center">
-            <p className="text-forge-muted text-lg">No {activeTab} events right now.</p>
+            <p className="text-forge-muted text-lg">{activeTab === 'partnered' ? 'No partnered events right now.' : `No ${activeTab} events right now.`}</p>
           </div>
         )}
       </div>

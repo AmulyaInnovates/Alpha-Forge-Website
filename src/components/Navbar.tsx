@@ -17,7 +17,7 @@ export default function Navbar() {
     const stored = localStorage.getItem('af-theme')
     return stored ? stored === 'dark' : true
   })
-  const { hash } = useLocation()
+  const { pathname } = useLocation()
 
   // Scroll-aware shadow
   useEffect(() => {
@@ -43,7 +43,7 @@ export default function Navbar() {
   // Close mobile menu on route change
   useEffect(() => {
     setMobileOpen(false)
-  }, [hash])
+  }, [pathname])
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -74,7 +74,7 @@ export default function Navbar() {
                 key={link.to}
                 to={link.to}
                 className={`text-sm font-medium transition-colors duration-200 hover:text-forge-accent ${
-                  hash === link.to || (link.to !== '/' && hash.startsWith(link.to))
+                  pathname === link.to || (link.to !== '/' && pathname.startsWith(link.to))
                     ? 'text-forge-accent'
                     : 'text-forge-muted'
                 }`}
@@ -125,7 +125,7 @@ export default function Navbar() {
               key={link.to}
               to={link.to}
               className={`block py-3 px-3 rounded-lg text-sm font-medium transition-all duration-200 ${
-                hash === link.to
+                pathname === link.to || (link.to !== '/' && pathname.startsWith(link.to))
                   ? 'text-forge-accent bg-forge-accent/10'
                   : 'text-forge-muted hover:text-forge-accent hover:bg-forge-surface'
               }`}
