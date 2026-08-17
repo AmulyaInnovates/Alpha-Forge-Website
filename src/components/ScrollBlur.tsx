@@ -24,16 +24,18 @@ export default function ScrollBlur({ children, className = '' }: Props) {
     const el = ref.current
     if (!el) return
 
+    const isMobile = window.innerWidth < 1024
+    if (isMobile) return
+
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (motionQuery.matches) return
 
     // Device-aware intensity
-    const isMobile = window.innerWidth < 640
     const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024
-    const MAX_BLUR = isMobile ? 2 : isTablet ? 3 : 4
-    const BLUR_START_OFFSET = isMobile ? 96 : 0
-    const PHASE1_END = isMobile ? 0.25 : 0.35   // fraction of section height for gentle blur
-    const PHASE2_DISTANCE = isMobile ? 100 : 150  // px above full exit for full blur ramp
+    const MAX_BLUR = isTablet ? 3 : 4
+    const BLUR_START_OFFSET = 0
+    const PHASE1_END = 0.35   // fraction of section height for gentle blur
+    const PHASE2_DISTANCE = 150  // px above full exit for full blur ramp
 
     let ticking = false
 

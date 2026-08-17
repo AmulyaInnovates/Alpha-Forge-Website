@@ -137,23 +137,25 @@ export default function Home() {
           <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
             <ScrollReveal variant="right">
               <div className="relative rounded-3xl overflow-hidden border-2 border-forge-flame/40 bg-gradient-to-br from-forge-flame/10 via-forge-surface to-forge-accent/5 p-6 sm:p-10 md:p-12 card-shine">
-                {/* Live indicator */}
-                <div className="absolute top-4 right-4 flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-forge-flame animate-pulse" />
-                  <span className="text-xs font-mono font-medium text-forge-flame uppercase tracking-wider">Registrations Open</span>
-                </div>
-
                 <div className="relative z-10">
-                  <div className="flex flex-wrap items-center gap-3 mb-4">
-                    <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-forge-flame/20 text-forge-flame whitespace-nowrap">
-                      🚀 Our First Hackathon
-                    </span>
-                    <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-yellow-500/10 text-yellow-400 whitespace-nowrap">
-                      × TWS
-                    </span>
-                    <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-forge-accent/10 text-forge-accent whitespace-nowrap">
-                      September 2026
-                    </span>
+                  <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-forge-flame/20 text-forge-flame whitespace-nowrap">
+                        🚀 Our First Hackathon
+                      </span>
+                      <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-yellow-500/10 text-yellow-400 whitespace-nowrap">
+                        × TWS
+                      </span>
+                      <span className="inline-block px-3 py-1 text-xs font-mono font-medium rounded-full bg-forge-accent/10 text-forge-accent whitespace-nowrap">
+                        September 2026
+                      </span>
+                    </div>
+
+                    {/* Live indicator */}
+                    <div className="flex items-center gap-2 self-start sm:self-auto">
+                      <span className="w-2.5 h-2.5 rounded-full bg-forge-flame animate-pulse animate-duration-1000" />
+                      <span className="text-xs font-mono font-medium text-forge-flame uppercase tracking-wider whitespace-nowrap">Registrations Open</span>
+                    </div>
                   </div>
 
                   <h2 className="font-display font-bold text-4xl sm:text-5xl md:text-6xl">
@@ -328,7 +330,7 @@ export default function Home() {
                     {event.tag}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-display font-medium text-sm text-forge-text truncate">{event.title}</h3>
+                    <h3 className="font-display font-medium text-sm text-forge-text whitespace-normal break-words">{event.title}</h3>
                     <p className="text-xs text-forge-muted font-mono">{event.date}</p>
                   </div>
                   <span className="text-xs text-forge-muted">✓ Done</span>
