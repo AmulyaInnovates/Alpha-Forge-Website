@@ -1,0 +1,24 @@
+/* Button system: chunky blocks with hard offset shadow. Option A default, option B via ?btn=b */
+:root{--ink:#17171d;--bs:5px}
+.btn,.lock,.gt button,.tabs button,#chsel button,.qo button,.chips span,.past span,.tl span,.path span,.ec .tag,.toast,.hint,#mnav,#mnav a{border-radius:8px!important}
+.btn{background:#ec3750!important;color:#fff!important;border:3px solid var(--ink)!important;box-shadow:var(--bs) var(--bs) 0 var(--ink)!important;padding:12px 26px!important;letter-spacing:.01em;text-shadow:none;transition:transform .1s,box-shadow .1s!important}
+.btn.w{background:#fff!important;color:var(--ink)!important}
+.btn:hover{transform:translate(-2px,-2px)!important;box-shadow:calc(var(--bs) + 2px) calc(var(--bs) + 2px) 0 var(--ink)!important}
+.btn:active{transform:translate(var(--bs),var(--bs))!important;box-shadow:0 0 0 var(--ink)!important}
+.lock,.gt button,.tabs button,#chsel button,.qo button{border:3px solid var(--ink)!important;box-shadow:3px 3px 0 var(--ink);background:#fff;transition:transform .1s,box-shadow .1s}
+.gt button.on,.tabs button.on,#chsel button.on{background:#f1c40f!important}
+.lock:active,.gt button:active,.tabs button:active,#chsel button:active,.qo button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.chips span,.past span,.tl span,.path span,.ec .tag{box-shadow:3px 3px 0 var(--ink)!important}
+.chips span{padding:8px 16px!important}
+.bg span{border-radius:6px!important}
+.toast,.hint{border:3px solid var(--ink)!important;background:#f1c40f!important;color:var(--ink)!important;box-shadow:4px 4px 0 var(--ink)}
+#mnav{border:3px solid var(--ink)!important;background:#fff!important;box-shadow:4px 4px 0 var(--ink)!important}
+#mnav a{color:var(--ink)!important}#mnav a.on{background:#f1c40f!important;border:2px solid var(--ink)}
+.nd{border-radius:14px!important}.nd.bs{border-radius:10px!important}
+.mbub,.mat{border-radius:12px}
+/* Option B: tilted ticket cut */
+body.bB{--bs:6px}
+body.bB .btn,body.bB .lock,body.bB .gt button,body.bB .tabs button,body.bB #chsel button,body.bB .qo button,body.bB .chips span,body.bB .past span,body.bB .tl span,body.bB .path span,body.bB .ec .tag{border-radius:16px 3px 16px 3px!important}
+body.bB .btn{background:#2f7fe0!important;box-shadow:var(--bs) var(--bs) 0 #ec3750,calc(var(--bs) + 3px) calc(var(--bs) + 3px) 0 var(--ink)!important;rotate:-1deg}
+body.bB .btn.w{background:#f1c40f!important}
+body.bB .btn:hover{rotate:1deg}
