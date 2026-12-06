@@ -34,7 +34,7 @@ Alpha Forge is a community, not a registered company.
 
 | | |
 |---|---|
-| **Zero to ALPHA** | A free 30-lesson AI course. Every lesson has a video, PDF notes and a practice file. |
+| **Zero to ALPHA** | A free 30-lesson AI course. Every lesson has a video and PDF notes. 16 of the 30 lessons also have a practice file. |
 | **Events page** | What is coming up and what the community has already done. |
 | **Loader** | A playful loading screen before the site shows up. |
 | **Light and dark** | Follows the system setting. Toggle it from the nav. |
